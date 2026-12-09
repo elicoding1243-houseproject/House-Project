@@ -2,7 +2,7 @@
 # Hola Smart HS1000 House Code - Combined File
 # Target board : BBC micro:bit V2
 # Language     : MakeCode Python (the Python view inside makecode.microbit.org)
-# Version      : 1.6.0
+# Version      : 1.6.1
 #
 # VERSION RULES
 #   First number  : only changes when the project owner says so
@@ -30,6 +30,8 @@
 #           them (see SECTION MAP below). No change to what the code does.
 #   1.6.0 - Combined in the fifth source: "7Smart Decibel Meter"
 #           (Section 10, a stand-alone sound level meter).
+#   1.6.1 - Decibel meter fix: readings of exactly 85 or 170 now count as
+#           Medium and High (they used to match nothing).
 #
 # HOW TO USE
 #   1. Go to makecode.microbit.org and drag the .mkcd file onto the editor.
@@ -641,9 +643,7 @@ def on_forever():
 #   - turns the big light strip blue (Low), yellow (Medium) or red (High)
 #     and writes the word on the OLED screen
 # Sound level goes from 0 (quiet) to 255 (loud):
-#   below 85 = Low     86 to 169 = Medium     above 170 = High
-# (Exactly 85 or exactly 170 matches none of these. That is how the original
-# program was written, so it is kept as is.)
+#   below 85 = Low     85 to 169 = Medium     170 and above = High
 #
 # IMPORTANT: Sections 9 and 10 both repeat forever and both write to the OLED
 # screen and light strip, and only one can be in charge. If both switches are
@@ -690,11 +690,11 @@ def on_decibel_forever():
         strip.show_color(neopixel.colors(NeoPixelColors.BLUE))
         OLED.new_line()
         OLED.write_string_new_line("Low")
-    if sound_level > DB_LOW_LIMIT and sound_level < DB_HIGH_LIMIT:
+    if sound_level >= DB_LOW_LIMIT and sound_level < DB_HIGH_LIMIT:
         strip.show_color(neopixel.colors(NeoPixelColors.YELLOW))
         OLED.new_line()
         OLED.write_string_new_line("Medium")
-    if sound_level > DB_HIGH_LIMIT:
+    if sound_level >= DB_HIGH_LIMIT:
         strip.show_color(neopixel.colors(NeoPixelColors.RED))
         OLED.new_line()
         OLED.write_string_new_line("High")
