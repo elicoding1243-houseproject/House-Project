@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<!--
+  Hola Smart HS1000 - One File: landing page
+  Page version : 1.0.0
+
+  HOW TO UPDATE FOR A NEW CODE VERSION
+    1. Put the new .mkcd and .py files in the same folder as this page.
+    2. Change the three values in CONFIG (near the bottom of this file):
+       codeVersion, mkcdFile and pyFile.
+    3. Bump the page version here and in the footer only if the page itself
+       changed (not just the file names).
+
+  VERSION RULES
+    First number  : only changes when the project owner says so
+    Second number : relatively major change
+    Third number  : small change or bug fix
+
+  VERSION LOG
+    1.0.0 - First version: explains the project, download button for the
+            MakeCode file, and a button that shows the Python code on the page.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hola Smart HS1000: all the house code in one file</title>
+<meta name="description" content="One MakeCode file for the micro:bit V2 that combines every Hola Smart HS1000 house program. Download it, or read the Python code right here.">
+<style>
+  :root {
+    --paper: #eef2f5;
+    --paper-2: #e3e9ee;
+    --ink: #14263a;
+    --ink-soft: #46586b;
+    --line: #14263a;
+    --lamp: #f2b01e;
+    --lamp-ink: #3a2a00;
+    --code-bg: #101c2b;
+    --code-ink: #dbe6f1;
+    --code-dim: #7f93a8;
+    --focus: #0b63ce;
+    --head: "Gill Sans", "Gill Sans MT", "Trebuchet MS", "Segoe UI", sans-serif;
+    --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #0f1b29;
+      --paper-2: #17283a;
+      --ink: #e8eef4;
+      --ink-soft: #a9b8c7;
+      --line: #c9d6e2;
+      --lamp: #f5b82e;
+      --lamp-ink: #2b1f00;
+      --code-bg: #0a131e;
+      --focus: #6fb0ff;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #0f1b29;
+    --paper-2: #17283a;
+    --ink: #e8eef4;
+    --ink-soft: #a9b8c7;
+    --line: #c9d6e2;
+    --lamp: #f5b82e;
+    --lamp-ink: #2b1f00;
+    --code-bg: #0a131e;
+    --focus: #6fb0ff;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* ---------- first screen ---------- */
+  .top { padding: 3.5rem 0 3rem; }
+  .top .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 3rem;
+    align-items: center;
+  }
+  h1 {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: clamp(2.2rem, 5.2vw, 3.7rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    margin: 0 0 1.25rem;
+  }
+  .lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 34rem; margin: 0 0 2rem; }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 0.875rem; align-items: center; }
+  .btn {
+    font: inherit;
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 1.05rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.4rem;
+    border: 2px solid var(--line);
+    border-radius: 0.35rem;
+    cursor: pointer;
+    text-decoration: none;
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn svg { width: 1.2rem; height: 1.2rem; flex: none; }
+  .btn.primary { background: var(--lamp); border-color: var(--line); color: var(--lamp-ink); }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--line); }
+  .btn:active { transform: none; box-shadow: none; }
+  .fine { margin: 1.1rem 0 0; font-size: 0.95rem; color: var(--ink-soft); }
+
+  .house { width: 100%; height: auto; display: block; }
+  .house .stroke { stroke: var(--line); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .house .thin { stroke-width: 1.5; }
+  .house .fill-paper { fill: var(--paper-2); }
+  .house .lit { fill: var(--lamp); }
+  .house text { font-family: var(--head); font-size: 15px; fill: var(--ink); }
+  .house .note { fill: var(--ink-soft); font-size: 13px; }
+  .house .glow { animation: pulse 3.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  /* ---------- code viewer ---------- */
+  .viewer { background: var(--code-bg); color: var(--code-ink); border-top: 4px solid var(--lamp); }
+  .viewer[hidden] { display: none; }
+  .viewer-bar {
+    display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between;
+    padding: 0.9rem 0;
+  }
+  .viewer-title { font-family: var(--head); font-weight: 700; margin: 0; font-size: 1.1rem; }
+  .viewer-title span { font-family: var(--mono); font-weight: 400; font-size: 0.9rem; color: var(--code-dim); margin-left: 0.6rem; }
+  .viewer-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .tool {
+    font: inherit; font-size: 0.95rem; color: var(--code-ink); background: transparent;
+    border: 1px solid var(--code-dim); border-radius: 0.3rem; padding: 0.4rem 0.8rem; cursor: pointer; text-decoration: none;
+  }
+  .tool:hover { background: rgba(255,255,255,0.08); }
+  .viewer :focus-visible { outline-color: var(--lamp); }
+  .code {
+    max-height: 72vh; overflow: auto; padding: 0.5rem 0 1.5rem;
+    font-family: var(--mono); font-size: 0.86rem; line-height: 1.55;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .code .line { display: flex; white-space: pre; min-width: max-content; }
+  .code .ln { flex: none; width: 3.6rem; padding-right: 1rem; text-align: right; color: var(--code-dim); user-select: none; }
+  .code .cm { color: var(--code-dim); }
+  .code .tx { padding-right: 1.5rem; }
+  .code-status { padding: 2rem 0; color: var(--code-dim); }
+
+  /* ---------- body sections ---------- */
+  section.block { padding: 3.25rem 0; border-top: 2px solid var(--line); }
+  section.block > .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 3rem; }
+  h2 { font-family: var(--head); font-size: 1.7rem; line-height: 1.15; margin: 0; letter-spacing: -0.01em; }
+  .prose p { margin: 0 0 1rem; max-width: 40rem; }
+  .prose p:last-child { margin-bottom: 0; }
+  .prose ol { margin: 0; padding-left: 1.3rem; max-width: 40rem; }
+  .prose li { margin-bottom: 0.8rem; padding-left: 0.3rem; }
+
+  dl.parts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.55rem 1.5rem; max-width: 44rem; }
+  dl.parts dt { font-family: var(--head); font-weight: 700; }
+  dl.parts dd { margin: 0; color: var(--ink-soft); }
+  h3 { font-family: var(--head); font-size: 1.15rem; margin: 1.8rem 0 0.7rem; }
+  h3:first-child { margin-top: 0; }
+  .tag { display: inline-block; font-family: var(--head); font-size: 0.85rem; font-weight: 700; padding: 0.05rem 0.5rem; border-radius: 0.25rem; border: 1.5px solid var(--line); margin-left: 0.5rem; vertical-align: 0.1em; }
+  .tag.on { background: var(--lamp); color: var(--lamp-ink); }
+
+  footer { border-top: 2px solid var(--line); padding: 1.6rem 0 2.5rem; font-size: 0.95rem; color: var(--ink-soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; justify-content: space-between; }
+
+  @media (max-width: 52rem) {
+    .top { padding-top: 2.25rem; }
+    .top .wrap, section.block > .wrap { grid-template-columns: 1fr; gap: 1.75rem; }
+    dl.parts { grid-template-columns: 1fr; gap: 0.1rem; }
+    dl.parts dd { margin-bottom: 0.7rem; }
+    .house { max-width: 26rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .house .glow { animation: none; }
+    .btn:hover { transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>All the Hola Smart HS1000 house code, in one file.</h1>
+      <p class="lede">The HS1000 house kit comes with a separate micro:bit program for each lesson. This project joins them into one program for the micro:bit V2, so you download once and choose what the house does with simple True and False switches.</p>
+      <div class="actions">
+        <a class="btn primary" id="download" href="#" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+          Download MakeCode file
+        </a>
+        <button class="btn" id="view" type="button" aria-controls="viewer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>
+          View Python code
+        </button>
+      </div>
+      <p class="fine">Code version <span id="code-version-top"></span>. Opens in MakeCode on micro:bit V2.</p>
+      <noscript><p class="fine">Turn on JavaScript to use the buttons on this page.</p></noscript>
+    </div>
+
+    <svg class="house" viewBox="0 0 440 400" role="img" aria-label="Cutaway drawing of a smart house showing a servo door, a lit window, a fan, a light strip, a doorbell and a sensor">
+      <!-- ground -->
+      <path class="stroke thin" d="M10 372H430"/>
+      <!-- roof and walls -->
+      <path class="stroke fill-paper" d="M40 170L220 40L400 170Z"/>
+      <rect class="stroke fill-paper" x="60" y="170" width="320" height="202"/>
+      <path class="stroke thin" d="M220 170V372"/>
+      <!-- window (lit) -->
+      <rect class="stroke lit glow" x="92" y="205" width="86" height="64" rx="3"/>
+      <path class="stroke thin" d="M135 205V269M92 237H178"/>
+      <!-- servo + door -->
+      <rect class="stroke" x="274" y="258" width="62" height="114"/>
+      <circle class="stroke thin" cx="326" cy="318" r="3.5"/>
+      <circle class="stroke" cx="350" cy="236" r="14"/>
+      <path class="stroke thin" d="M350 236L343 228"/>
+      <!-- doorbell -->
+      <circle class="stroke" cx="360" cy="300" r="5"/>
+      <!-- fan -->
+      <circle class="stroke" cx="130" cy="323" r="30"/>
+      <path class="stroke thin" d="M130 323L130 297M130 323L152 336M130 323L108 336"/>
+      <!-- light strip along the roof line -->
+      <path class="stroke lit" d="M62 176H378" style="stroke-width:6"/>
+      <!-- sensor -->
+      <path class="stroke" d="M236 196q18-15 36 0q-18 15-36 0z"/>
+      <circle class="stroke thin" cx="254" cy="196" r="4"/>
+      <!-- labels -->
+      <text x="92" y="196">Window</text>
+      <text x="96" y="364" class="note">Fan</text>
+      <text x="278" y="250">Door</text>
+      <text x="236" y="222" class="note">Motion</text>
+      <text x="296" y="218" class="note">Servo</text>
+      <text x="338" y="283" class="note">Bell</text>
+      <text x="140" y="160" class="note">Lights</text>
+    </svg>
+  </div>
+</header>
+
+<section class="viewer" id="viewer" hidden aria-label="Python code viewer">
+  <div class="wrap">
+    <div class="viewer-bar">
+      <h2 class="viewer-title">Python code<span id="viewer-file"></span></h2>
+      <div class="viewer-tools">
+        <button class="tool" id="copy" type="button">Copy code</button>
+        <a class="tool" id="download-py" href="#" download>Download .py file</a>
+        <button class="tool" id="close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div class="code" id="code" tabindex="0" role="region" aria-label="Python code, scrollable">
+    <div class="wrap code-status">Loading…</div>
+  </div>
+</section>
+
+<main>
+  <section class="block">
+    <div class="wrap">
+      <h2>Why this exists</h2>
+      <div class="prose">
+        <p>Every HS1000 lesson is its own program. To try a different one you have to find it, download it and load it again, and the lessons can’t be mixed.</p>
+        <p>This project brings all of them into a single file. Each lesson is a clearly labelled section with a True or False switch at the top, and every section is explained in plain comments, so you can read the code and see how the house works.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>How to use it</h2>
+      <div class="prose">
+        <ol>
+          <li>Select <strong>Download MakeCode file</strong> above.</li>
+          <li>Open <a href="https://makecode.microbit.org/" target="_blank" rel="noopener">makecode.microbit.org</a> and drag the downloaded file onto the editor. It opens on micro:bit V2 in the Python view.</li>
+          <li>Near the top of each section, change <code>True</code> or <code>False</code> to switch it on or off. The key at the top of the code shows what can run together.</li>
+          <li>Plug in your micro:bit V2 and select <strong>Download</strong> in MakeCode to send it over.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>What’s inside</h2>
+      <div class="prose">
+        <h3>The full smart home <span class="tag on">on by default</span></h3>
+        <dl class="parts">
+          <dt>Bluetooth control</dt><dd>Phone app commands for faces, lights, music, the window servo, the fan and the sensors.</dd>
+          <dt>Password door</dt><dd>Type a password with buttons A and B to open the door servo.</dd>
+          <dt>Sensor watching</dt><dd>Sound meter, gas alarm and motion alarm on the OLED screen.</dd>
+        </dl>
+
+        <h3>Stand-alone lessons <span class="tag">off by default</span></h3>
+        <p>Switch any of these to True and it takes over from the full smart home.</p>
+        <dl class="parts">
+          <dt>Countdown to Christmas</dt><dd>3, 2, 1, a greeting, rainbow lights and Jingle Bells.</dd>
+          <dt>Infrared alarm</dt><dd>Warns on the screen and beeps when the sensor sees someone.</dd>
+          <dt>Sound control light</dt><dd>In a dark room, a noise turns the lights on for ten seconds.</dd>
+          <dt>Temperature fan</dt><dd>Shows the temperature and turns the fan on when it’s warm.</dd>
+          <dt>Anti-theft alarm</dt><dd>Sound, message and red flashing lights when the sensor is triggered.</dd>
+          <dt>Doorbell</dt><dd>Button A rings the bell, button B opens and closes the door.</dd>
+          <dt>Decibel meter</dt><dd>Sound level on the screen and lights that turn blue, yellow or red.</dd>
+          <dt>Bluetooth light control</dt><dd>A simple phone-controlled light strip.</dd>
+          <dt>Smart password door</dt><dd>The original stand-alone password door.</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Code version <span id="code-version-foot"></span></span>
+    <span>Page version 1.0.0</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- CONFIG: change these three values for each new code version ----
+  var CONFIG = {
+    codeVersion: "1.12.1",
+    mkcdFile: "hs1000_combined_v1.12.1.mkcd",
+    pyFile: "hs1000_combined_v1.12.1.py"
+  };
+  // ---------------------------------------------------------------------
+
+  var $ = function (id) { return document.getElementById(id); };
+  var viewer = $("viewer"), codeBox = $("code"), viewBtn = $("view");
+  var loadedText = null;
+
+  $("download").href = CONFIG.mkcdFile;
+  $("download").setAttribute("download", CONFIG.mkcdFile);
+  $("download-py").href = CONFIG.pyFile;
+  $("download-py").setAttribute("download", CONFIG.pyFile);
+  $("viewer-file").textContent = CONFIG.pyFile;
+  $("code-version-top").textContent = CONFIG.codeVersion;
+  $("code-version-foot").textContent = CONFIG.codeVersion;
+
+  function status(message, withLink) {
+    codeBox.textContent = "";
+    var wrap = document.createElement("div");
+    wrap.className = "wrap code-status";
+    wrap.textContent = message;
+    if (withLink) {
+      var a = document.createElement("a");
+      a.href = CONFIG.pyFile;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = " Open the Python file directly.";
+      wrap.appendChild(a);
+    }
+    codeBox.appendChild(wrap);
+  }
+
+  function render(text) {
+    var lines = text.replace(/\r\n?/g, "\n").split("\n");
+    if (lines.length && lines[lines.length - 1] === "") lines.pop();
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < lines.length; i++) {
+      var row = document.createElement("div");
+      row.className = "line";
+      var n = document.createElement("span");
+      n.className = "ln";
+      n.textContent = String(i + 1);
+      var t = document.createElement("span");
+      t.className = "tx" + (/^\s*#/.test(lines[i]) ? " cm" : "");
+      t.textContent = lines[i] === "" ? " " : lines[i];
+      row.appendChild(n);
+      row.appendChild(t);
+      frag.appendChild(row);
+    }
+    codeBox.textContent = "";
+    codeBox.appendChild(frag);
+  }
+
+  function load() {
+    if (loadedText !== null) { render(loadedText); return; }
+    status("Loading…", false);
+    fetch(CONFIG.pyFile, { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.text();
+      })
+      .then(function (text) { loadedText = text; render(text); })
+      .catch(function () {
+        status("The code couldn’t be loaded here. If you opened this page from your computer instead of the website, browsers block it.", true);
+      });
+  }
+
+  function setHash(hash) {
+    // Keeps the address bar in step; some browsers refuse this on local files.
+    try {
+      history.replaceState(null, "", location.pathname + location.search + hash);
+    } catch (e) { /* not important */ }
+  }
+
+  function openViewer() {
+    viewer.hidden = false;
+    viewBtn.setAttribute("aria-expanded", "true");
+    load();
+    viewer.scrollIntoView({ block: "start" });
+    setHash("#code");
+  }
+
+  function closeViewer() {
+    viewer.hidden = true;
+    viewBtn.setAttribute("aria-expanded", "false");
+    setHash("");
+    viewBtn.focus();
+  }
+
+  viewBtn.addEventListener("click", function () {
+    if (viewer.hidden) openViewer(); else closeViewer();
+  });
+  $("close").addEventListener("click", closeViewer);
+
+  $("copy").addEventListener("click", function () {
+    var btn = this;
+    if (loadedText === null || !navigator.clipboard) {
+      btn.textContent = "Copy not available";
+    } else {
+      navigator.clipboard.writeText(loadedText).then(
+        function () { btn.textContent = "Copied"; },
+        function () { btn.textContent = "Copy not available"; }
+      );
+    }
+    setTimeout(function () { btn.textContent = "Copy code"; }, 1800);
+  });
+
+  // A link ending in #code opens the viewer straight away.
+  if (location.hash === "#code") openViewer();
+  window.addEventListener("hashchange", function () {
+    if (location.hash === "#code" && viewer.hidden) openViewer();
+  });
+})();
+</script>
+</body>
+</html>
